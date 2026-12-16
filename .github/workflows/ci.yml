@@ -1,0 +1,39 @@
+name: CALC-GRID CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject authored TypeScript before installing dependencies
+        run: |
+          if find . -path ./.git -prune -o -path ./node_modules -prune -o -type f \( -name '*.ts' -o -name '*.tsx' -o -name '*.mts' -o -name '*.cts' -o -name 'tsconfig.json' \) -print | grep .; then
+            echo "TypeScript files are forbidden"
+            exit 1
+          fi
+          if grep -RIn --exclude-dir=.git --exclude-dir=node_modules --exclude='*.md' 'lang=["\x27]ts["\x27]' src index.html; then
+            echo "lang=ts is forbidden"
+            exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install --no-audit --no-fund
+      - run: npm run check
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: calc-grid-web-dist
+          path: dist/
+          if-no-files-found: error
