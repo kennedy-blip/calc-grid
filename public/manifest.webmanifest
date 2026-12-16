@@ -1,0 +1,8 @@
+{
+  "name": "CALC-GRID",
+  "short_name": "CALC-GRID",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1017",
+  "theme_color": "#10151d"
+}
